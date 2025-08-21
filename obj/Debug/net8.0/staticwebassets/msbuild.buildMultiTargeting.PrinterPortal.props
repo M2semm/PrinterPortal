@@ -1,0 +1,3 @@
+﻿<Project>
+  <Import Project="..\build\PrinterPortal.props" />
+</Project>
