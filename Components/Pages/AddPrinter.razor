@@ -1,59 +1,91 @@
 @page "/printer/add"
+@using PrinterPortal
 @using System.ComponentModel.DataAnnotations
 @inject PrinterService PrinterService
-@inject NavigationManager Navigation
+@inject NavigationManager NavigationManager
 @rendermode InteractiveServer
 
-<PageTitle>Add Printer</PageTitle>
+@* 
+AddPrinter.razor
+Dit is de pagina om een nieuwe printer toe te voegen.
+Hier vul je een formulier in met alle gegevens van de nieuwe printer.
+*@
 
+<PageTitle>Add New Printer</PageTitle>
 <h1>Add New Printer</h1>
 
-<EditForm Model="@newPrinter" OnValidSubmit="@HandleValidSubmit">
-    <DataAnnotationsValidator />
-    <ValidationSummary />
+<div class="row">
+    <div class="col-md-6">
+        @* EditForm zorgt voor validatie en het versturen van het formulier *@
+        <EditForm Model="@newPrinter" OnValidSubmit="@HandleValidSubmit">
+            @* DataAnnotationsValidator controleert de [Required] en [Range] attributen uit het Printer model *@
+            <DataAnnotationsValidator />
+            @* ValidationSummary toont alle foutmeldingen bovenaan het formulier *@
+            <ValidationSummary />
 
-    <div class="form-group mb-3">
-        <label for="name">Name:</label>
-        <InputText id="name" class="form-control" @bind-Value="newPrinter.Name" />
-        <ValidationMessage For="@(() => newPrinter.Name)" />
+            <div class="form-group mb-3">
+                <label for="name">Name:</label>
+                <InputText id="name" class="form-control" @bind-Value="newPrinter.Name" />
+                <ValidationMessage For="@(() => newPrinter.Name)" />
+            </div>
+
+            <div class="form-group mb-3">
+                <label for="comment">Comment (optional):</label>
+                <InputTextArea id="comment" class="form-control" @bind-Value="newPrinter.Comment" rows="3" />
+                <ValidationMessage For="@(() => newPrinter.Comment)" />
+            </div>
+
+            <div class="form-group mb-3">
+                <label for="hoursOperational">Hours Operational:</label>
+                <InputNumber id="hoursOperational" class="form-control" @bind-Value="newPrinter.HoursOperational" />
+                <ValidationMessage For="@(() => newPrinter.HoursOperational)" />
+            </div>
+
+            <div class="form-group mb-3">
+                <label for="hoursSinceService">Hours Since Last Service:</label>
+                <InputNumber id="hoursSinceService" class="form-control" @bind-Value="newPrinter.HoursSinceLastService" />
+                <ValidationMessage For="@(() => newPrinter.HoursSinceLastService)" />
+            </div>
+
+            <div class="form-group mb-3">
+                <label for="inkTanks">Number of Ink Tanks:</label>
+                <InputNumber id="inkTanks" class="form-control" @bind-Value="newPrinter.NumberOfInkTanks" />
+                <ValidationMessage For="@(() => newPrinter.NumberOfInkTanks)" />
+            </div>
+
+            <div class="form-group">
+                <button type="submit" class="btn btn-success">Add Printer</button>
+                <button type="button" class="btn btn-secondary ms-2" @onclick="Cancel">Cancel</button>
+            </div>
+        </EditForm>
     </div>
-
-    <div class="form-group mb-3">
-        <label for="comment">Comment:</label>
-        <InputTextArea id="comment" class="form-control" @bind-Value="newPrinter.Comment" />
-    </div>
-
-    <div class="form-group mb-3">
-        <label for="hoursOperational">Hours Operational:</label>
-        <InputNumber id="hoursOperational" class="form-control" @bind-Value="newPrinter.HoursOperational" />
-        <ValidationMessage For="@(() => newPrinter.HoursOperational)" />
-    </div>
-
-    <div class="form-group mb-3">
-        <label for="hoursSinceLastService">Hours Since Last Service:</label>
-        <InputNumber id="hoursSinceLastService" class="form-control" @bind-Value="newPrinter.HoursSinceLastService" />
-        <ValidationMessage For="@(() => newPrinter.HoursSinceLastService)" />
-    </div>
-
-    <div class="form-group mb-3">
-        <label for="numberOfInkTanks">Number of Ink Tanks:</label>
-        <InputNumber id="numberOfInkTanks" class="form-control" @bind-Value="newPrinter.NumberOfInkTanks" />
-        <ValidationMessage For="@(() => newPrinter.NumberOfInkTanks)" />
-    </div>
-
-    <button type="submit" class="btn btn-primary">Add Printer</button>
-    <a href="/printer/overview" class="btn btn-secondary">Cancel</a>
-</EditForm>
+</div>
 
 @code {
-    private Printer newPrinter = new Printer
-    {
-        PurchaseDate = DateTime.Now // Set to current date/time
-    };
+    // Een nieuwe lege printer om de formuliergegevens in op te slaan
+    private Printer newPrinter = new Printer();
 
-    private async Task HandleValidSubmit()
+    // Deze methode wordt aangeroepen wanneer het formulier wordt ingediend EN alle validatie slaagt
+    private void HandleValidSubmit()
     {
-        await PrinterService.AddPrinterAsync(newPrinter);
-        Navigation.NavigateTo("/printer/overview");
+        try
+        {
+            // Voeg de nieuwe printer toe via de service
+            PrinterService.AddPrinter(newPrinter);
+            
+            // Ga terug naar het overzicht
+            NavigationManager.NavigateTo("/printer/overview");
+        }
+        catch (Exception ex)
+        {
+            // Als er iets misgaat, toon een foutmelding (in een echte app zou je dit beter afhandelen)
+            Console.WriteLine($"Fout bij toevoegen printer: {ex.Message}");
+        }
+    }
+
+    // Annuleren: ga terug naar overzicht zonder op te slaan
+    private void Cancel()
+    {
+        NavigationManager.NavigateTo("/printer/overview");
     }
 }

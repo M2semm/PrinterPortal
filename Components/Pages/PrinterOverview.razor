@@ -1,14 +1,26 @@
+
 @page "/printer/overview"
-@using System.ComponentModel.DataAnnotations
+@using PrinterPortal
 @inject PrinterService PrinterService
+@inject NavigationManager NavigationManager
 @rendermode InteractiveServer
 
-<PageTitle>Printer Overview</PageTitle>
+@* 
+PrinterOverview.razor
+Dit is de overzichtspagina van alle printers. Hier zie je een tabel met alle printers.
+Je kunt zoeken, sorteren en direct navigeren naar toevoegen/bewerken.
+*@
 
+<PageTitle>Printer Overview</PageTitle>
 <h1>Printer Overview</h1>
 
+@* Zoekveld, sorteerknop en toevoegknop *@
 <div class="mb-3">
-    <a href="/printer/add" class="btn btn-success">Add New Printer</a>
+    <input type="text" @bind="searchTerm" @bind:event="oninput" placeholder="Search by name..." class="form-control" style="width: 300px; display: inline-block;" />
+    <button @onclick="ToggleSortOrder" class="btn btn-secondary ms-2">
+        Sort by purchase date (@(sortAscending ? "Oldest first" : "Newest first"))
+    </button>
+    <button @onclick="NavigateToAdd" class="btn btn-success ms-2">+ Add New Printer</button>
 </div>
 
 @if (printers == null)
@@ -17,29 +29,33 @@
 }
 else
 {
-    <table class="table">
+    <table class="table table-striped">
         <thead>
             <tr>
-                <th>Id</th>
                 <th>Name</th>
                 <th>Comment</th>
                 <th>Purchase Date</th>
                 <th>Hours Operational</th>
-                <th>Hours Since Last Service</th>
-                <th>Number of Ink Tanks</th>
+                <th>Hours Since Service</th>
+                <th>Ink Tanks</th>
+                <th>Actions</th>
             </tr>
         </thead>
         <tbody>
-            @foreach (var printer in printers)
+            @foreach (var printer in FilteredPrinters)
             {
                 <tr>
-                    <td>@printer.Id</td>
                     <td>@printer.Name</td>
                     <td>@printer.Comment</td>
-                    <td>@printer.PurchaseDate.ToString("yyyy-MM-dd HH:mm")</td>
+                    <td>@printer.PurchaseDate.ToString("yyyy MMMM dd")</td>
                     <td>@printer.HoursOperational</td>
-                    <td>@printer.HoursSinceLastService</td>
+                    <td style="background-color: @GetServiceColor(printer.HoursSinceLastService); color: white; font-weight: bold;">
+                        @printer.HoursSinceLastService
+                    </td>
                     <td>@printer.NumberOfInkTanks</td>
+                    <td>
+                        <button @onclick="() => NavigateToEdit(printer.Id)" class="btn btn-primary btn-sm">Edit</button>
+                    </td>
                 </tr>
             }
         </tbody>
@@ -47,10 +63,74 @@ else
 }
 
 @code {
+    // Zoekterm voor filteren op naam
+    private string searchTerm = string.Empty;
+    
+    // Sorteervolgorde (true = oudste eerst, false = nieuwste eerst)
+    private bool sortAscending = true;
+    
+    // Lijst met alle printers
     private List<Printer>? printers;
 
-    protected override async Task OnInitializedAsync()
+    // Bij het laden van de pagina: haal alle printers op
+    protected override void OnInitialized()
     {
-        printers = await PrinterService.GetAllAsync();
+        printers = PrinterService.GetPrinters();
+    }
+
+    // Filter en sorteer de printers op basis van zoekterm en sorteervolgorde
+    private List<Printer> FilteredPrinters
+    {
+        get
+        {
+            if (printers == null) return new List<Printer>();
+
+            var filtered = printers.AsEnumerable();
+
+            // Filter op naam als er een zoekterm is ingevuld
+            if (!string.IsNullOrWhiteSpace(searchTerm))
+            {
+                filtered = filtered.Where(p => p.Name.Contains(searchTerm, StringComparison.OrdinalIgnoreCase));
+            }
+
+            // Sorteer op aankoopdatum
+            if (sortAscending)
+            {
+                filtered = filtered.OrderBy(p => p.PurchaseDate);
+            }
+            else
+            {
+                filtered = filtered.OrderByDescending(p => p.PurchaseDate);
+            }
+
+            return filtered.ToList();
+        }
+    }
+
+    // Bepaal de achtergrondkleur op basis van uren sinds laatste service
+    // Groen = goed (< 250), Oranje = waarschuwing (250-500), Rood = urgent (> 500)
+    private string GetServiceColor(double hours)
+    {
+        if (hours < 250) return "#28a745"; // Groen
+        if (hours < 500) return "#fd7e14"; // Oranje
+        return "#dc3545"; // Rood
+    }
+
+    // Wissel tussen oplopend en aflopend sorteren
+    private void ToggleSortOrder()
+    {
+        sortAscending = !sortAscending;
+    }
+
+    // Navigeer naar de pagina om een nieuwe printer toe te voegen
+    private void NavigateToAdd()
+    {
+        NavigationManager.NavigateTo("/printer/add");
+    }
+
+    // Navigeer naar de pagina om een printer te bewerken
+    private void NavigateToEdit(int id)
+    {
+        NavigationManager.NavigateTo($"/printer/edit/{id}");
     }
 }

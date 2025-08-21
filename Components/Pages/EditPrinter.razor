@@ -1,0 +1,119 @@
+@page "/printer/edit/{id:int}"
+@using PrinterPortal
+@using System.ComponentModel.DataAnnotations
+@inject PrinterService PrinterService
+@inject NavigationManager NavigationManager
+@rendermode InteractiveServer
+
+@* 
+EditPrinter.razor
+Dit is de pagina om een bestaande printer te bewerken.
+De printer wordt geladen op basis van het Id uit de URL.
+*@
+
+<PageTitle>Edit Printer</PageTitle>
+<h1>Edit Printer</h1>
+
+@if (printer == null)
+{
+    <p><em>Loading printer...</em></p>
+}
+else
+{
+    <div class="row">
+        <div class="col-md-6">
+            <EditForm Model="@printer" OnValidSubmit="@HandleValidSubmit">
+                <DataAnnotationsValidator />
+                <ValidationSummary />
+
+                <div class="form-group mb-3">
+                    <label for="name">Name:</label>
+                    <InputText id="name" class="form-control" @bind-Value="printer.Name" />
+                    <ValidationMessage For="@(() => printer.Name)" />
+                </div>
+
+                <div class="form-group mb-3">
+                    <label for="comment">Comment (optional):</label>
+                    <InputTextArea id="comment" class="form-control" @bind-Value="printer.Comment" rows="3" />
+                    <ValidationMessage For="@(() => printer.Comment)" />
+                </div>
+
+                <div class="form-group mb-3">
+                    <label for="purchaseDate">Purchase Date:</label>
+                    <p class="form-control-plaintext">@printer.PurchaseDate.ToString("yyyy-MM-dd HH:mm")</p>
+                    <small class="text-muted">Purchase date cannot be changed</small>
+                </div>
+
+                <div class="form-group mb-3">
+                    <label for="hoursOperational">Hours Operational:</label>
+                    <InputNumber id="hoursOperational" class="form-control" @bind-Value="printer.HoursOperational" />
+                    <ValidationMessage For="@(() => printer.HoursOperational)" />
+                </div>
+
+                <div class="form-group mb-3">
+                    <label for="hoursSinceService">Hours Since Last Service:</label>
+                    <InputNumber id="hoursSinceService" class="form-control" @bind-Value="printer.HoursSinceLastService" />
+                    <ValidationMessage For="@(() => printer.HoursSinceLastService)" />
+                </div>
+
+                <div class="form-group mb-3">
+                    <label for="inkTanks">Number of Ink Tanks:</label>
+                    <InputNumber id="inkTanks" class="form-control" @bind-Value="printer.NumberOfInkTanks" />
+                    <ValidationMessage For="@(() => printer.NumberOfInkTanks)" />
+                </div>
+
+                <div class="form-group">
+                    <button type="submit" class="btn btn-primary">Save Changes</button>
+                    <button type="button" class="btn btn-secondary ms-2" @onclick="Cancel">Cancel</button>
+                </div>
+            </EditForm>
+        </div>
+    </div>
+}
+
+@code {
+    // Het Id van de printer die we willen bewerken (komt uit de URL)
+    [Parameter] public int Id { get; set; }
+
+    // De printer die we aan het bewerken zijn
+    private Printer? printer;
+
+    // Bij het laden van de pagina: zoek de printer op basis van het Id
+    protected override void OnInitialized()
+    {
+        printer = PrinterService.GetPrinterById(Id);
+        
+        // Als de printer niet gevonden wordt, ga terug naar overzicht
+        if (printer == null)
+        {
+            NavigationManager.NavigateTo("/printer/overview");
+        }
+    }
+
+    // Deze methode wordt aangeroepen wanneer het formulier wordt ingediend EN alle validatie slaagt
+    private void HandleValidSubmit()
+    {
+        if (printer != null)
+        {
+            try
+            {
+                // Update de printer via de service
+                PrinterService.UpdatePrinter(printer);
+                
+                // Ga terug naar het overzicht
+                NavigationManager.NavigateTo("/printer/overview");
+            }
+            catch (Exception ex)
+            {
+                // Als er iets misgaat, toon een foutmelding
+                Console.WriteLine($"Fout bij updaten printer: {ex.Message}");
+            }
+        }
+    }
+
+    // Annuleren: ga terug naar overzicht zonder op te slaan
+    private void Cancel()
+    {
+        NavigationManager.NavigateTo("/printer/overview");
+    }
+}

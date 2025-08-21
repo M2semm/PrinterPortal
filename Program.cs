@@ -1,3 +1,4 @@
+using PrinterPortal;
 using PrinterPortal.Components;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -6,7 +7,8 @@ var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddRazorComponents()
     .AddInteractiveServerComponents();
 
-// Add our services
+// Registreer de PrinterService zodat je deze kunt gebruiken in Razor pagina's
+// Dit zorgt ervoor dat je @inject PrinterService kunt gebruiken
 builder.Services.AddSingleton<PrinterService>();
 
 var app = builder.Build();
