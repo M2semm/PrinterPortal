@@ -1,0 +1,56 @@
+@page "/printer/overview"
+@using System.ComponentModel.DataAnnotations
+@inject PrinterService PrinterService
+@rendermode InteractiveServer
+
+<PageTitle>Printer Overview</PageTitle>
+
+<h1>Printer Overview</h1>
+
+<div class="mb-3">
+    <a href="/printer/add" class="btn btn-success">Add New Printer</a>
+</div>
+
+@if (printers == null)
+{
+    <p><em>Loading...</em></p>
+}
+else
+{
+    <table class="table">
+        <thead>
+            <tr>
+                <th>Id</th>
+                <th>Name</th>
+                <th>Comment</th>
+                <th>Purchase Date</th>
+                <th>Hours Operational</th>
+                <th>Hours Since Last Service</th>
+                <th>Number of Ink Tanks</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var printer in printers)
+            {
+                <tr>
+                    <td>@printer.Id</td>
+                    <td>@printer.Name</td>
+                    <td>@printer.Comment</td>
+                    <td>@printer.PurchaseDate.ToString("yyyy-MM-dd HH:mm")</td>
+                    <td>@printer.HoursOperational</td>
+                    <td>@printer.HoursSinceLastService</td>
+                    <td>@printer.NumberOfInkTanks</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}
+
+@code {
+    private List<Printer>? printers;
+
+    protected override async Task OnInitializedAsync()
+    {
+        printers = await PrinterService.GetAllAsync();
+    }
+}

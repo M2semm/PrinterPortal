@@ -6,6 +6,9 @@ var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddRazorComponents()
     .AddInteractiveServerComponents();
 
+// Add our services
+builder.Services.AddSingleton<PrinterService>();
+
 var app = builder.Build();
 
 // Configure the HTTP request pipeline.
