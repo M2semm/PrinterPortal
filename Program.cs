@@ -1,5 +1,6 @@
 using PrinterPortal;
 using PrinterPortal.Components;
+using Microsoft.EntityFrameworkCore;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -7,9 +8,14 @@ var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddRazorComponents()
     .AddInteractiveServerComponents();
 
-// Registreer de PrinterService zodat je deze kunt gebruiken in Razor pagina's
-// Dit zorgt ervoor dat je @inject PrinterService kunt gebruiken
-builder.Services.AddSingleton<PrinterService>();
+// Registreer Entity Framework DbContext
+// Milestone 3B fase 2: Gebruik SQLite database voor echte persistentie
+builder.Services.AddDbContext<PrinterDbContext>(options =>
+    options.UseSqlite("Data Source=printers.db"));
+
+// Registreer de PrinterService (nu met DbContext dependency)
+// Scoped lifecycle zodat elke request zijn eigen DbContext krijgt
+builder.Services.AddScoped<PrinterService>();
 
 var app = builder.Build();
 

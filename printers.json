@@ -1,0 +1,47 @@
+[
+  {
+    "Id": 1,
+    "Name": "DIGI5",
+    "Comment": "First bought printer",
+    "PurchaseDate": "2018-06-15T13:45:30",
+    "HoursOperational": 41223.34,
+    "HoursSinceLastService": 101,
+    "NumberOfInkTanks": 10
+  },
+  {
+    "Id": 2,
+    "Name": "DIGI7",
+    "Comment": "Has a track to continuously carry products through",
+    "PurchaseDate": "2019-01-23T09:00:00",
+    "HoursOperational": 18182.988,
+    "HoursSinceLastService": 312.3,
+    "NumberOfInkTanks": 10
+  },
+  {
+    "Id": 3,
+    "Name": "DIGI Compact",
+    "Comment": "Is a bit smaller",
+    "PurchaseDate": "2020-09-01T09:00:00",
+    "HoursOperational": 11011.12,
+    "HoursSinceLastService": 145.1,
+    "NumberOfInkTanks": 4
+  },
+  {
+    "Id": 4,
+    "Name": "DIGI Compact HC",
+    "Comment": "Has multiple track (High Capacity) for higher printing output",
+    "PurchaseDate": "2021-08-08T11:00:00",
+    "HoursOperational": 9832.4,
+    "HoursSinceLastService": 503.15,
+    "NumberOfInkTanks": 5
+  },
+  {
+    "Id": 5,
+    "Name": "test",
+    "Comment": "xdxxw",
+    "PurchaseDate": "2025-08-21T12:19:17.1615421+02:00",
+    "HoursOperational": 12,
+    "HoursSinceLastService": 2,
+    "NumberOfInkTanks": 3
+  }
+]

@@ -1,50 +1,59 @@
 ﻿// PrinterService.cs
 // Dit bestand beheert de lijst met printers. Hier kun je printers ophalen, toevoegen, enz.
-// Voor nu slaan we de printers op in een statische lijst (hard-coded).
+// Milestone 3B: Nu gebruiken we Entity Framework Core voor database toegang.
 
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using Microsoft.EntityFrameworkCore;
 
 namespace PrinterPortal
 {
     // PrinterService is een service die de printers beheert.
     // Je kunt hiermee printers ophalen, toevoegen en zoeken.
+    // Milestone 3B: Data wordt nu opgeslagen in een database via Entity Framework Core
     public class PrinterService
     {
-        // Statische lijst met printers. Dit is hard-coded en wordt elke keer bij het opstarten gevuld.
-        // Hier staan de printers die je in het overzicht ziet.
-        private static List<Printer> printers = new List<Printer>
+        // Entity Framework DbContext voor database toegang
+        private readonly PrinterDbContext _context;
+
+        // Constructor: Ontvangt de DbContext via Dependency Injection
+        public PrinterService(PrinterDbContext context)
         {
-            new Printer { Id = 1, Name = "DIGI5", Comment = "First bought printer", PurchaseDate = new DateTime(2018, 6, 15, 13, 45, 30), HoursOperational = 41223.34, HoursSinceLastService = 101.0, NumberOfInkTanks = 10 },
-            new Printer { Id = 2, Name = "DIGI7", Comment = "Has a track to continuously carry products through", PurchaseDate = new DateTime(2019, 1, 23, 9, 0, 0), HoursOperational = 18182.988, HoursSinceLastService = 312.3, NumberOfInkTanks = 10 },
-            new Printer { Id = 3, Name = "DIGI Compact", Comment = "Is a bit smaller", PurchaseDate = new DateTime(2020, 9, 1, 9, 0, 0), HoursOperational = 11011.12, HoursSinceLastService = 145.1, NumberOfInkTanks = 4 },
-            new Printer { Id = 4, Name = "DIGI Compact HC", Comment = "Has multiple track (High Capacity) for higher printing output", PurchaseDate = new DateTime(2021, 8, 8, 11, 0, 0), HoursOperational = 9832.4, HoursSinceLastService = 503.15, NumberOfInkTanks = 5 }
-        };
+            _context = context;
+            
+            // Zorg ervoor dat de database is aangemaakt en seeded
+            _context.Database.EnsureCreated();
+        }
 
         // Methode om alle printers op te halen
         public List<Printer> GetPrinters()
         {
-            return printers;
+            // Haal alle printers op uit de database
+            return _context.Printers.ToList();
         }
 
         // Methode om een printer toe te voegen
         public void AddPrinter(Printer printer)
         {
-            // Genereer een nieuw Id (neem het hoogste Id + 1)
-            printer.Id = printers.Count > 0 ? printers.Max(p => p.Id) + 1 : 1;
+            // Bij databases hoef je geen Id handmatig toe te kennen
+            // Entity Framework doet dit automatisch (auto-increment)
             
             // Zet de aankoopdatum op nu
             printer.PurchaseDate = DateTime.Now;
             
-            // Voeg toe aan de lijst
-            printers.Add(printer);
+            // Voeg toe aan de DbContext
+            _context.Printers.Add(printer);
+            
+            // Sla wijzigingen op in de database
+            _context.SaveChanges();
         }
 
         // Methode om een printer op Id te zoeken
         public Printer? GetPrinterById(int id)
         {
-            return printers.FirstOrDefault(p => p.Id == id);
+            // Zoek in de database naar printer met specifiek Id
+            return _context.Printers.FirstOrDefault(p => p.Id == id);
         }
 
         // Methode om een printer te updaten
@@ -60,6 +69,9 @@ namespace PrinterPortal
                 existingPrinter.HoursSinceLastService = updatedPrinter.HoursSinceLastService;
                 existingPrinter.NumberOfInkTanks = updatedPrinter.NumberOfInkTanks;
                 // PurchaseDate en Id blijven hetzelfde
+                
+                // Sla wijzigingen op in de database
+                _context.SaveChanges();
             }
         }
     }

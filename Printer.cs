@@ -33,7 +33,7 @@ namespace PrinterPortal
         public double HoursSinceLastService { get; set; }
 
         // Aantal inkt-tanks in de printer - minimaal 1
-        [Range(1, int.MaxValue, ErrorMessage = "Number of Ink Tanks must be at least 1")]
+        [Range(1, 20, ErrorMessage = "Number of ink tanks must be between 1 and 20.")]
         public int NumberOfInkTanks { get; set; }
     }
 }

@@ -13,7 +13,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("PrinterPortal")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+530341bd0beedc2e29ae1e611d54e3e50ebd08ff")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+d754f240e5da5220e9a4b23273a1904270b83a29")]
 [assembly: System.Reflection.AssemblyProductAttribute("PrinterPortal")]
 [assembly: System.Reflection.AssemblyTitleAttribute("PrinterPortal")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]
